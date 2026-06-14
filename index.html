@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Querida Hillary Troya</title>
+  <style>
+    :root {
+      --pink-bg: #fdebf2;
+      --pink-panel: rgba(253, 235, 242, 0.92);
+      --pink-btn: #fcdbe3;
+      --ink: #1f1f1f;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--pink-bg);
+      color: var(--ink);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url("fondo2.jpeg") center center / cover no-repeat;
+      opacity: 0.98;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 246, 249, 0.16);
+      z-index: 1;
+    }
+
+    #app {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      opacity: 0;
+      transform: scale(0.99);
+      transition: opacity 900ms ease, transform 900ms ease;
+    }
+
+    #app.ready {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .card {
+      position: relative;
+      width: min(600px, 100%);
+      height: min(400px, calc(100vh - 32px));
+      min-height: 360px;
+      overflow: hidden;
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(1px);
+    }
+
+    .canvas-like {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: rgba(253, 235, 242, 0.08);
+    }
+
+    .panel {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(540px, calc(100% - 20px));
+      height: min(330px, calc(100% - 20px));
+      border-radius: 18px;
+      background: var(--pink-panel);
+      box-shadow: 0 12px 35px rgba(255, 255, 255, 0.28) inset;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 320ms ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    .title {
+      font-size: clamp(20px, 3.3vw, 28px);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+
+    .subtitle {
+      font-size: clamp(14px, 1.9vw, 18px);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .body-text {
+      font-size: clamp(10px, 1.55vw, 15px);
+      line-height: 1.42;
+      white-space: pre-line;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .body-text.small {
+      font-size: clamp(10px, 1.38vw, 13px);
+    }
+
+    .theme-list {
+      margin-top: 4px;
+      margin-bottom: 10px;
+      display: grid;
+      gap: 6px;
+      font-size: clamp(10px, 1.45vw, 14px);
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      background: var(--pink-btn);
+      color: #222;
+      font-size: clamp(14px, 1.9vw, 17px);
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+      transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+    }
+
+    button:hover { transform: translateY(-1px); filter: brightness(0.99); }
+    button:active { transform: translateY(1px) scale(0.99); }
+
+    .stack { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .spacer { height: 8px; }
+    .section-title {
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .ghost {
+      background: rgba(252, 219, 227, 0.55);
+    }
+
+    .images-grid {
+      width: 100%;
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .thumb {
+      min-height: 52px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.5);
+      border: 1px solid rgba(0,0,0,0.06);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-size: 11px;
+      padding: 4px;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .decor-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .floaty {
+      position: absolute;
+      top: -10vh;
+      left: var(--x);
+      font-size: var(--size);
+      opacity: var(--o);
+      animation: fall var(--dur) linear infinite;
+      transform: translateX(0) rotate(0deg);
+      user-select: none;
+      color: rgba(30, 30, 30, 0.88);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.55);
+    }
+
+    @keyframes fall {
+      0%   { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+      100% { transform: translate3d(var(--dx), 115vh, 0) rotate(360deg); }
+    }
+
+    .audio-note {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      font-size: 11px;
+      opacity: 0.62;
+      text-align: left;
+      max-width: calc(100% - 24px);
+    }
+
+    .centered {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .menu-title {
+      margin-bottom: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 560px) {
+      .panel { width: calc(100% - 14px); height: calc(100% - 14px); padding: 14px; }
+      .images-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .body-text { line-height: 1.35; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" aria-live="polite">
+    <div class="card">
+      <div class="canvas-like"></div>
+      <div class="decor-layer" id="decorLayer"></div>
+
+      <div class="screen active" id="inicio">
+        <div class="panel">
+          <div class="centered">
+            <div class="title">Querida:\nHillary</div>
+            <button onclick="startExperience()">Continuar</button>
+            <div class="audio-note">Pulsa para iniciar también la música.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="menu">
+        <div class="panel">
+          <div class="centered">
+            <div class="section-title menu-title">Temas</div>
+            <div class="theme-list">
+              <div>Como nos conocimos</div>
+              <div>Agradecimientos</div>
+              <div>Momentos únicos</div>
+              <div>Perdón</div>
+              <div>Razones por las cuales soy su mejor amigo</div>
+              <div>¿Por qué tú?</div>
+              <div>Algo para decirte</div>
+            </div>
+            <div class="nav-actions">
+              <button onclick="showScreen('historia')">Continuar</button>
+              <button class="ghost" onclick="showScreen('imagenes')">Ver imágenes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="historia">
+        <div class="panel">
+          <div class="centered">
+            <div class="section-title">¿Cómo nos conocimos?</div>
+            <div class="body-text small">Nos conocimos un dia cualquiera (para mi un dia igual a los demas y un día totalmente distinto y diferente para ti)
+Para ser sincero nunca me di cuenta cuando llegaste; me di cuenta cuando ya habia pasado una semana, es loco pero
+ess real. Practicamente nunca pense de ti como alguien extraño o diferente, solo una compañera nueva con la que
+habia que convivir y no una persona increible y etraña como pensaban todos los demas.
+No me acuerdo como es que nos hicimos amigos; yo era de los relajosos y locos. Creo que todo empezó con una compañera,
+si no mal recuerdo era una amiga tuya, pero no se, creo que era mas de esas que solo querian antención, me fuí del tema.
+Ella me hablo de ti y yo tipo ¿quién?
+Muy raro la verdad, no sabia nada de lo que pasaba en el curso; casi siempre estaba afuera y pues recien te empece a ver
+mas seguido.
+Despues de todo eso llego el siguiete año lectivo y pues raro que te sentaras en la parte de atras,
+porque el primer año te sentaste en los primeros lugares de las filas, bueno desde ese momento empezo todo.</div>
+            <button onclick="showScreen('agradecimientos')">Continuar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="agradecimientos">
+        <div class="panel">
+          <div class="centered">
+            <div class="section-title">Agradecimientos</div>
+            <div class="body-text">Te agradesco por ser una persona en la que puedo confiar, una persona con la que puedo hablar
+cuando estoy triste, con la que puedo ser yo mismo. En fin, gracias por ser tú conmigo.</div>
+            <button onclick="showScreen('momentos')">Continuar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="momentos">
+        <div class="panel">
+          <div class="centered">
+            <div class="section-title">Momentos únicos</div>
+            <div class="body-text">Numero 1
+Seria raro que los ennumere, la verdad ya perdi la cuanta de cuantos fueron y
+tambien no se cual poner. Supongo que cualquier momento puede ser unico a tu lado, aunque al final
+te puedes molestar, enojar, entre otros.
+Lo unico que puedo decir es que cualquier momento puede ser unico, solo hay que creer que es asi.</div>
+            <button onclick="showScreen('perdon')">Continuar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="perdon">
+        <div class="panel">
+          <div class="centered">
+            <div class="section-title">Perdón</div>
+            <div class="body-text">Siendo sincero pedir perdón es mucho,
+lo que si puedo pedir es una disculpa por todo lo que he hecho hasta ahora
+y te hubiera hecho sentir triste y te haya lastimado. Siento, es lo unico que puedo
+pedir: unas disculpas por todo lo que hubiera hecho y hubiera lastimado.</div>
+            <button onclick="showScreen('razones')">Continuar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="razones">
+        <div class="panel">
+          <div class="centered">
+            <div class="section-title">Razones por las cuales soy su mejor amigo</div>
+            <div class="body-text">Siendo sinceros no se que razones hay,
+digo que esta bien porque si no sabes el ¿por qué? de algo que llego a ser tan importante
+es practicamente el lugar correcto.</div>
+            <button onclick="showScreen('por_que_tu')">Continuar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="por_que_tu">
+        <div class="panel">
+          <div class="centered">
+            <div class="section-title">¿Por qué tú?</div>
+            <div class="body-text">Porque tú, ummmmmm.
+Una pregunta un poco dificil la verdad, supongo porque tienes una visión diferente del mundo
+aunque eso no responda la pregunta, siendo sincero no se que responder a esa pregunta.
+¿Tu que responderias?</div>
+            <button onclick="showScreen('algo')">Continuar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="algo">
+        <div class="panel">
+          <div class="centered">
+            <div class="section-title">Algo para decirte</div>
+            <div class="body-text">Solo quiero decirte que seas tu misma sin importar lo que digan los demas
+sigue siendo tu misma, sigue siendo amable, pero eso no quiere decir que confies ciegamente en todos
+solo se tu misma y lograras mucho en esta vida, no pienses en nada solo en tu futuro y metas.</div>
+            <button onclick="closeApp()">¡¡Gracias por ver!!</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="imagenes">
+        <div class="panel">
+          <div class="centered" style="width:100%; height:100%; justify-content:flex-start; padding-top:4px;">
+            <div class="section-title">Tus 5 imágenes</div>
+            <div class="body-text small">Coloca estos archivos en la misma carpeta del programa:
+imagen1.png/.jpg/.jpeg, imagen2.png/.jpg/.jpeg, imagen3.png/.jpg/.jpeg, imagen4.png/.jpg/.jpeg, imagen5.png/.jpg/.jpeg
+
+Si alguno no existe, ese espacio se omite.</div>
+            <div class="images-grid" id="imagesGrid"></div>
+            <div class="spacer"></div>
+            <button onclick="showScreen('menu')">Volver al menú</button>
+          </div>
+        </div>
+      </div>
+
+      <audio id="audio" loop preload="auto">
+        <source src="Querida.wav" type="audio/wav" />
+      </audio>
+    </div>
+  </div>
+
+  <script>
+    const screens = [
+      'inicio', 'menu', 'historia', 'agradecimientos',
+      'momentos', 'perdon', 'razones', 'por_que_tu', 'algo', 'imagenes'
+    ];
+
+    const app = document.getElementById('app');
+    const audio = document.getElementById('audio');
+    const decorLayer = document.getElementById('decorLayer');
+    const imagesGrid = document.getElementById('imagesGrid');
+
+    function showScreen(id) {
+      screens.forEach(s => document.getElementById(s).classList.remove('active'));
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+
+    async function startExperience() {
+      showScreen('menu');
+      try {
+        audio.volume = 1.0;
+        await audio.play();
+      } catch (e) {
+        // El navegador puede bloquear el autoplay hasta recibir interacción.
+      }
+    }
+
+    function closeApp() {
+      try { audio.pause(); } catch (e) {}
+      document.body.innerHTML = `
+        <div style="width:100vw;height:100vh;display:grid;place-items:center;background:#fdebf2;font-family:Arial,sans-serif;text-align:center;padding:24px;">
+          <div>
+            <div style="font-size:28px;font-weight:700;margin-bottom:10px;">¡¡Gracias por ver!!</div>
+            <div style="font-size:15px;opacity:.8;">Puedes cerrar esta pestaña.</div>
+          </div>
+        </div>`;
+    }
+
+    function createFloatyItems() {
+      const chars = ['♡', '✿', '❀', '❁', '⟡'];
+      const count = 22;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'floaty';
+        el.textContent = chars[i % chars.length];
+        const left = Math.random() * 100;
+        const size = 14 + Math.random() * 18;
+        const duration = 8 + Math.random() * 9;
+        const dx = (Math.random() * 2 - 1) * 80 + 'px';
+        const delay = -(Math.random() * duration);
+        const opacity = 0.45 + Math.random() * 0.5;
+        el.style.setProperty('--x', left + 'vw');
+        el.style.setProperty('--size', size + 'px');
+        el.style.setProperty('--dur', duration + 's');
+        el.style.setProperty('--dx', dx);
+        el.style.setProperty('--o', opacity);
+        el.style.animationDelay = delay + 's';
+        decorLayer.appendChild(el);
+      }
+    }
+
+    async function loadOptionalImages() {
+      const baseNames = ['imagen1', 'imagen2', 'imagen3', 'imagen4', 'imagen5'];
+      const exts = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'];
+      const found = [];
+
+      for (const base of baseNames) {
+        let loaded = false;
+        for (const ext of exts) {
+          const path = `${base}.${ext}`;
+          const ok = await new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => resolve(true);
+            img.onerror = () => resolve(false);
+            img.src = path;
+          });
+          if (ok) {
+            found.push(path);
+            loaded = true;
+            break;
+          }
+        }
+        if (!loaded) found.push(null);
+      }
+
+      imagesGrid.innerHTML = '';
+      found.forEach((path, index) => {
+        const box = document.createElement('div');
+        box.className = 'thumb';
+        if (path) {
+          const img = document.createElement('img');
+          img.src = path;
+          img.alt = `imagen ${index + 1}`;
+          box.appendChild(img);
+        } else {
+          box.textContent = `No encontrada ${index + 1}`;
+        }
+        imagesGrid.appendChild(box);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      createFloatyItems();
+      await loadOptionalImages();
+      requestAnimationFrame(() => app.classList.add('ready'));
+    });
+
+    window.showScreen = showScreen;
+    window.startExperience = startExperience;
+    window.closeApp = closeApp;
+  </script>
+</body>
+</html>
